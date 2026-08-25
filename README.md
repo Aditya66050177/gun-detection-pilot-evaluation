@@ -18,21 +18,23 @@ Fine-tuned YOLOv8n on a public 9,314-image gun detection dataset, then evaluated
 | 0.60 | 0.902 | 0.134 | 0.130 |
 | 0.75 | 0.975 | 0.072 | 0.074 |
 
-![Precision vs Recall by Confidence Threshold](results/precision_recall_chart.png)
+![Precision vs Recall by Confidence Threshold](precision_recall_chart.png)
 
 ## Key Takeaways
 
 - **Recall was the bottleneck, not precision.** Even at the most permissive threshold (0.25), the model only caught 28.6% of real guns in the validation set. This matters more than it sounds: a security detection system that misses 70%+ of real threats has limited practical value regardless of how few false alarms it generates.
 - **Recommendation**: deploy at a low threshold (0.25–0.4) and route all detections through human review rather than automated action. This prioritizes catching real threats over minimizing alert volume, the right tradeoff when a missed detection is far costlier than a false alarm.
-- **Manual review of failure cases** surfaced two concrete, actionable patterns: the model missed rotated/inverted images entirely, and struggled with cluttered multi-person scenes and non-standard holding angles, even in good lighting. See `results/sample_predictions/` for annotated examples.
+- **Manual review of failure cases** surfaced two concrete, actionable patterns: the model missed rotated/inverted images entirely, and struggled with cluttered multi-person scenes and non-standard holding angles, even in good lighting. See `false_negative_orientation.jpg` and `false_negative_scene_clutter.jpg` for annotated examples.
 
 ## Repo Contents
 
 - [`report.md`](report.md) — full write-up: methodology, results, threshold tradeoff interpretation, pattern analysis, and limitations
 - [`notebook.ipynb`](notebook.ipynb) — training and evaluation notebook (Colab)
-- `results/threshold_sweep.csv` — raw metrics across all five thresholds
-- `results/precision_recall_chart.png` — tradeoff visualization
-- `results/sample_predictions/` — annotated example images illustrating the failure patterns discussed in the report
+- `threshold_sweep.csv` — raw metrics across all five thresholds
+- `precision_recall_chart.png` — tradeoff visualization
+- `false_negative_orientation.jpg` — example of a missed detection on a rotated/inverted image
+- `false_negative_scene_clutter.jpg` — example of a missed detection in a cluttered multi-person scene
+- `true_positive_clean_framing.jpg` — example of a correct, high-confidence detection on a clean, well-framed shot
 
 ## Method
 
