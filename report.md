@@ -18,7 +18,7 @@ This project simulates the kind of pilot evaluation a PM would run when a custom
 
 ## Results
 
-**Final training metrics (default 0.5 confidence threshold):**
+**Final validation metrics (YOLOv8 built in validation, which reports precision and recall at the confidence that maximises F1):**
 
 | Metric | Value |
 |---|---|
@@ -35,6 +35,8 @@ This project simulates the kind of pilot evaluation a PM would run when a custom
 | 0.50 | 0.829 | 0.175 | 0.164 |
 | 0.60 | 0.902 | 0.134 | 0.130 |
 | 0.75 | 0.975 | 0.072 | 0.074 |
+
+> Note: mAP50 is computed across the full confidence range, so the per threshold values above are only a rough signal. Precision and recall are the numbers that matter for choosing an operating point.
 
 The pattern is a textbook precision/recall tradeoff: as the confidence threshold rises, the model becomes far more conservative about what it flags. At 0.75, it's correct 97.5% of the time it raises an alert, but it only catches 7.2% of actual guns in the footage. At 0.25, it catches nearly 4x more real guns (28.6% recall) at the cost of a third of its alerts being false positives.
 
@@ -58,20 +60,19 @@ A sample of 30 validation images was run through the model and manually reviewed
 
 **3. Confidence scales with framing quality.** By contrast, a set of cropped, centered, single-object gun images (isolated hand-and-gun close-ups) produced high-confidence correct detections (0.60 to 0.97 confidence across four examples). This confirms the model performs best on "clean," well-framed shots and confirms that its weaknesses concentrate in real-world clutter rather than in recognizing gun shape itself.
 
-**Implication for a real pilot**: these patterns suggest that before deployment, the model would benefit from additional training data covering off-angle holds, multi-person scenes, and non-standard camera orientations, precisely the kind of "false positive/negative pattern logging" this role's job description calls out as a core responsibility.
+**Implication for a real pilot**: these patterns suggest that before deployment, the model would benefit from additional training data covering off-angle holds, multi-person scenes, and non-standard camera orientations, which is where I'd focus the next round of data collection.
 
 ## What This Doesn't Capture (Limitations)
 
-This is a simulated evaluation, not a real pilot, and several things would differ in an actual Brivo deployment:
+This is a simulated evaluation, not a real pilot, and several things would differ in a real deployment:
 
 - **Training scale**: 25 epochs on a nano model is a fast baseline, not a production-grade model. Real deployments would use longer training, larger model variants, hyperparameter tuning, and likely a larger or more diverse dataset closer to actual camera footage conditions (lighting, camera angle, resolution, distance).
 - **Real-world footage vs. staged/web images**: This dataset mixes staged photos and web-scraped images rather than actual security camera footage, which typically has lower resolution, worse lighting, and more challenging angles.
-- **No qualitative failure analysis**: A full pilot review would include manual inspection of false positives and false negatives to identify systematic failure patterns (e.g., small/distant objects, occlusion, lighting conditions), which would refine both the model and the deployment threshold recommendation. This step is a natural next iteration on this evaluation.
 - **Single metric dimension**: Real pilot reviews would also weigh latency, hardware constraints, and integration with existing camera infrastructure, factors outside the scope of this offline evaluation.
 
 ## What I'd Test Next in a Real Pilot
 
-1. Manual review of a sample of false positives/negatives to identify failure patterns (angle, occlusion, lighting, distance)
+1. Expand the manual review beyond 30 images and log each failure category with counts, so patterns can be tracked across model versions
 2. A/B comparison of threshold settings against actual security team feedback (how many false alarms is a team willing to tolerate per day?)
 3. Performance breakdown by weapon type (pistol vs. rifle) and by image quality tier, since aggregate metrics can mask disparities across subgroups
 4. Testing on footage more representative of actual camera conditions rather than staged photos
