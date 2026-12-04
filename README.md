@@ -1,6 +1,6 @@
 # Gun Detection Pilot Evaluation
 
-A simulated PM-style pilot evaluation of an AI gun detection model, modeled on how a security AI product (e.g., Brivo's Eeva platform) would evaluate and tune a detection pilot before production deployment.
+A simulated PM-style pilot evaluation of an AI gun detection model, modeled on how a security AI product would evaluate and tune a detection pilot before production deployment.
 
 **What this demonstrates**: structured evaluation methodology, precision/recall tradeoff analysis, and a deployment recommendation grounded in real product tradeoffs, not just a model training exercise.
 
@@ -17,6 +17,8 @@ Fine-tuned YOLOv8n on a public 9,314-image gun detection dataset, then evaluated
 | 0.50 | 0.829 | 0.175 | 0.164 |
 | 0.60 | 0.902 | 0.134 | 0.130 |
 | 0.75 | 0.975 | 0.072 | 0.074 |
+
+> Note: mAP50 is computed across the full confidence range, so the per threshold values above are only a rough signal. Precision and recall are the numbers that matter for choosing an operating point.
 
 ![Precision vs Recall by Confidence Threshold](precision_recall_chart.png)
 
